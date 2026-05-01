@@ -1,0 +1,39 @@
+{% extends 'inventario/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3 class="fw-bold" style="color: var(--senai-blue);">Histórico Técnico</h3>
+        <p class="text-muted mb-0">Ativo: <span class="fw-bold text-dark">{{ equipamento.nome }}</span> | Série: <code class="bg-white px-2 py-1 rounded border">{{ equipamento.numero_serie }}</code></p>
+      </div>
+      <a href="{% url 'dashboard' %}" class="btn btn-light shadow-sm text-secondary fw-semibold">← Voltar</a>
+    </div>
+
+    <div class="card card-custom p-4 p-md-5">
+      {% for manutencao in manutencoes %}
+      <div class="position-relative ps-4 py-3 border-start border-3
+                {% if manutencao.tipo == 'Preventiva' %}border-success{% else %}border-warning{% endif %} mb-4">
+
+        <div class="position-absolute rounded-circle
+                    {% if manutencao.tipo == 'Preventiva' %}bg-success{% else %}bg-warning{% endif %}"
+             style="width: 12px; height: 12px; left: -7.5px; top: 24px;"></div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="fw-bold mb-0 text-dark">{{ manutencao.tipo|upper }}</h6>
+          <span class="badge bg-light text-secondary border">{{ manutencao.data_realizacao|date:"d M Y - H:i" }}</span>
+        </div>
+
+        <p class="text-secondary mb-3 mt-2" style="line-height: 1.6;">{{ manutencao.descricao }}</p>
+        <div class="text-muted small">
+          Técnico Responsável: <strong class="text-dark">{{ manutencao.tecnico.username|default:"Sistema" }}</strong>
+        </div>
+      </div>
+      {% empty %}
+      <div class="text-center text-muted py-5">Nenhum registro de manutenção encontrado.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

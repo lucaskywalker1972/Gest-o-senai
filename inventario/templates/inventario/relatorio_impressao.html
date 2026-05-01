@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Relatório de Ativos - SENAI Alagoinhas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    @media print {
+        .no-print { display: none; }
+        body { background-color: #fff; }
+    </div>
+  </style>
+</head>
+<body class="p-5">
+
+<div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+  <div>
+    <h1>SENAI Alagoinhas</h1>
+    <h4>Relatório Consolidado de Inventário e Manutenções</h4>
+  </div>
+  <button onclick="window.print()" class="btn btn-primary no-print">🖨️ Imprimir / Salvar PDF</button>
+</div>
+
+<table class="table table-bordered align-middle">
+  <thead class="table-light">
+  <tr>
+    <th>Equipamento</th>
+    <th>Nº de Série</th>
+    <th>Laboratório</th>
+    <th>Próxima Revisão</th>
+    <th>Status Atual</th>
+  </tr>
+  </thead>
+  <tbody>
+  {% for eq in equipamentos %}
+  <tr>
+    <td><strong>{{ eq.nome }}</strong><br><small>{{ eq.modelo }}</small></td>
+    <td><code>{{ eq.numero_serie }}</code></td>
+    <td>{{ eq.laboratorio_destino }}</td>
+    <td>{{ eq.data_proxima_manutencao|date:"d/m/Y"|default:"Não Agendada" }}</td>
+    <td>{{ eq.status }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div class="mt-5 text-end text-muted small">
+  <p>Relatório gerado em: {% now "d/m/Y H:i" %}</p>
+</div>
+
+</body>
+</html>

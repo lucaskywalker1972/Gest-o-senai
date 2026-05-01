@@ -1,0 +1,109 @@
+{% extends 'inventario/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+        <h2 class="fw-bold" style="color: var(--senai-blue);">Painel de Ativos</h2>
+        <p class="text-muted mb-0">Gestão de inventário e manutenções preventivas.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'relatorio_pdf' %}" class="btn btn-light border shadow-sm text-secondary px-3" target="_blank">📄 Imprimir</a>
+        <a href="{% url 'cadastrar_equipamento' %}" class="btn btn-primary px-4">+ Cadastrar Equipamento</a>
+        <a href="{% url 'registrar_manutencao' %}" class="btn btn-danger px-4">🛠️ Registrar Manutenção</a>
+    </div>
+</div>
+
+{% if alertas %}
+<div class="alert alert-danger shadow-sm border-0 border-start border-danger border-4 mb-4 card-custom p-4" role="alert">
+    <h6 class="fw-bold text-danger mb-2">⚠️ ATENÇÃO: Revisões Próximas (5 dias)</h6>
+    <ul class="mb-0 text-muted small">
+        {% for alerta in alertas %}
+        <li><strong>{{ alerta.nome }}</strong> ({{ alerta.laboratorio_destino }}) - Vence em: {{ alerta.data_proxima_manutencao|date:"d/m/Y" }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form method="GET" class="row g-3 mb-4 align-items-center">
+    <div class="col-md-5">
+        <div class="input-group shadow-sm" style="border-radius: 8px; overflow: hidden;">
+            <input type="text" name="laboratorio" class="form-control border-0 px-3" placeholder="Filtrar laboratório..." value="{{ laboratorio_atual|default:'' }}">
+
+            {% if status_atual %}
+            <input type="hidden" name="status" value="{{ status_atual }}">
+            {% endif %}
+
+            <button type="submit" class="btn border-0 text-white" style="background-color: var(--senai-blue-light);">Pesquisar</button>
+        </div>
+    </div>
+
+    <div class="col-md-7 text-md-end">
+        <div class="btn-group shadow-sm" role="group" aria-label="Filtro de Status">
+
+            <a href="?{% if laboratorio_atual %}laboratorio={{ laboratorio_atual }}{% endif %}"
+               class="btn {% if not status_atual %}btn-secondary{% else %}btn-outline-secondary bg-white{% endif %} fw-semibold">
+                Todos
+            </a>
+
+            <a href="?status=Disponível{% if laboratorio_atual %}&laboratorio={{ laboratorio_atual }}{% endif %}"
+               class="btn {% if status_atual == 'Disponível' %}btn-success{% else %}btn-outline-success bg-white{% endif %} fw-semibold">
+                Disponíveis
+            </a>
+
+            <a href="?status=Em Manutenção{% if laboratorio_atual %}&laboratorio={{ laboratorio_atual }}{% endif %}"
+               class="btn {% if status_atual == 'Em Manutenção' %}btn-warning text-dark{% else %}btn-outline-warning text-dark bg-white{% endif %} fw-semibold">
+                Em Manutenção
+            </a>
+
+            <a href="?status=Quebrado{% if laboratorio_atual %}&laboratorio={{ laboratorio_atual }}{% endif %}"
+               class="btn {% if status_atual == 'Quebrado' %}btn-danger{% else %}btn-outline-danger bg-white{% endif %} fw-semibold">
+                Quebrados
+            </a>
+
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-custom">
+        <thead>
+        <tr>
+            <th>Identificação do Ativo</th>
+            <th>Série</th>
+            <th>Localização</th>
+            <th>Status Atual</th>
+            <th class="text-end">Gerenciar</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for eq in equipamentos %}
+        <tr>
+            <td>
+                <div class="fw-bold text-dark">{{ eq.nome }}</div>
+                <div class="text-muted small">{{ eq.modelo }}</div>
+            </td>
+            <td class="font-monospace text-muted">{{ eq.numero_serie }}</td>
+            <td><span class="text-secondary fw-semibold">{{ eq.laboratorio_destino }}</span></td>
+            <td>
+                    <span class="badge rounded-pill px-3 py-2 fw-semibold
+                        {% if eq.status == 'Disponível' %}badge-soft-success
+                        {% elif eq.status == 'Em Manutenção' %}badge-soft-warning
+                        {% else %}badge-soft-danger{% endif %}">
+                        {{ eq.status }}
+                    </span>
+            </td>
+            <td class="text-end">
+                <a href="{% url 'historico_manutencao' eq.pk %}" class="btn btn-sm btn-light text-primary fw-bold shadow-sm rounded-3">Histórico</a>
+                <a href="{% url 'editar_equipamento' eq.pk %}" class="btn btn-sm btn-light text-secondary shadow-sm rounded-3">Editar</a>
+                <a href="{% url 'excluir_equipamento' eq.pk %}" class="btn btn-sm btn-light text-danger shadow-sm rounded-3">Excluir</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" class="text-center text-muted py-5 card-custom">Nenhum equipamento registrado no sistema.</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
