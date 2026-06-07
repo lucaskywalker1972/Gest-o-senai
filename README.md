@@ -9,7 +9,7 @@ Projeto desenvolvido para a otimização da gestão de ativos do SENAI.
 - MySQL Server
 
 ## Instalação
-1. Clone o repositório: `git clone <link>`
+1. Clone o repositório: `git clone https://github.com/lucaskywalker1972/Gest-o-senai.git`
 2. Crie um ambiente virtual: `python -m venv venv`
 3. Instale as dependências: `pip install -r requirements.txt`
 4. Execute as migrações: `python manage.py migrate`
